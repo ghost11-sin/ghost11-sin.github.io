@@ -126,6 +126,9 @@
     display:grid;grid-template-columns:auto 1fr 1.3fr auto;gap:8px;align-items:stretch;
     margin-top:16px;padding-top:16px;border-top:1px solid var(--border);
   }
+  .sched-title{margin:0 0 8px;}
+  .sched-top{margin-top:12px;}
+  .quick-form.record-form{margin-top:10px;padding-top:0;border-top:0;}
   .quick-type{display:flex;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#FBF8F2;}
   .quick-type-btn{
     flex:1 1 0;min-height:48px;padding:0 16px;border:none;background:none;cursor:pointer;
@@ -308,6 +311,7 @@
       grid-template-columns:auto 1fr auto;grid-template-areas:"type amount amount" "memo memo submit";
       margin-top:14px;padding-top:14px;
     }
+    .quick-form.record-form{margin-top:10px;padding-top:0;}
     .quick-type{grid-area:type;}
     .quick-amount-row{grid-area:amount;}
     .quick-memo{grid-area:memo;}
@@ -354,14 +358,23 @@
   </header>
 
   <main id="salary">
-    <!-- 맨 위: 이번 달 남은 출금 + 빠른 기록 -->
-    <section class="card quick-card" aria-label="이번 달 남은 출금과 빠른 기록">
+    <!-- 맨 위 ①: 출금 일정 (이번 달 남은 출금 + 날짜순 목록) -->
+    <section class="card quick-card" aria-label="출금 일정">
+      <p class="result-title sched-title">📅 출금 일정</p>
       <div class="quick-left">
         <div class="quick-label">이번 달 남은 출금</div>
         <div class="quick-left-amt" id="quick-left-amt">—</div>
         <div class="quick-left-sub" id="quick-left-sub"></div>
       </div>
-      <div class="quick-form" aria-busy="true">
+      <p class="result-sub" id="sched-sub" style="margin:10px 0 0;">배분 항목 옆 '날짜'를 눌러 매달 빠져나가는 날을 정하면 여기에 날짜순으로 모여요.</p>
+      <div class="sched-list sched-top" id="sched-list"></div>
+      <div class="sched-foot" id="sched-foot"></div>
+    </section>
+
+    <!-- 맨 위 ②: 예정 밖 소득·소비 빠른 기록 -->
+    <section class="card quick-card" aria-label="예정 밖 소득·소비 기록">
+      <div class="quick-label">예정 밖 소득·소비 기록</div>
+      <div class="quick-form record-form" aria-busy="true">
         <div class="quick-type" role="group" aria-label="소득 또는 소비">
           <button type="button" class="quick-type-btn" data-type="add" aria-pressed="false">소득</button>
           <button type="button" class="quick-type-btn active" data-type="sub" aria-pressed="true">소비</button>
@@ -394,13 +407,6 @@
 
       <!-- RIGHT -->
       <div>
-        <div class="card">
-          <p class="result-title" style="margin-bottom:2px;">📅 출금 일정</p>
-          <p class="result-sub" id="sched-sub">배분 항목 옆 '날짜'를 눌러 매달 빠져나가는 날을 정하면 여기에 날짜순으로 모여요.</p>
-          <div class="sched-list" id="sched-list"></div>
-          <div class="sched-foot" id="sched-foot"></div>
-        </div>
-
         <div class="card">
           <div class="card-head">
             <p class="result-title">비상금</p>
@@ -1018,7 +1024,8 @@ function renderWithdrawSchedule(){
       <span class="sched-badge">${badge}</span>
     </div>`;
   }).join('');
-  footEl.innerHTML = `<span>이번 달 남은 출금 <b>${formatManwon(sum(leftRows))}</b></span><span>합계 <b>${formatManwon(sum(rows))}</b></span>`;
+  // 남은 출금은 같은 카드 위쪽에 크게 나오므로 아래에는 합계만
+  footEl.innerHTML = `<span>${rows.length}건</span><span>이번 달 합계 <b>${formatManwon(sum(rows))}</b></span>`;
 }
 // 맨 위 카드: 출금 일정 아래의 "이번 달 남은 출금"과 같은 값
 function renderLeftWithdraw(left, leftRows, totalCount){

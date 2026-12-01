@@ -1,18 +1,10 @@
 [
   {
-    "name": "유산소 기록",
-    "url": "cardio_tracker.html",
-    "icon": "🏃",
-    "category": "건강",
-    "description": "걷기·런닝·자전거·계단·등산 기록을 노션에 저장해요",
-    "color": "#4f46e5"
-  },
-  {
     "name": "IRON LOG",
     "url": "workout_tracker.html",
     "icon": "🏋️",
     "category": "건강",
-    "description": "세트와 무게를 기록하고 노션에 저장해요",
+    "description": "웨이트와 유산소를 기록하고 노션에 저장해요",
     "color": "#4f46e5"
   },
   {

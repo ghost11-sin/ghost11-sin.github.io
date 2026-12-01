@@ -7,7 +7,7 @@
 <style>html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script>["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));</script>
 <title>IRON LOG</title>
-<meta name="description" content="세트와 무게를 기록하고 노션에 저장해요">
+<meta name="description" content="웨이트와 유산소를 기록하고 노션에 저장해요">
 <meta name="icon" content="🏋️">
 <meta name="category" content="건강">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -39,6 +39,26 @@
     /* 아이폰 홈 바 높이만큼 아래 여백을 더해요 (viewport-fit=cover와 함께 써야 값이 들어와요) */
     padding: 0 0 calc(80px + env(safe-area-inset-bottom)) 0;
   }
+  [hidden] { display: none !important; }
+  body.tab-cardio .rest-timer-bar, body.tab-cardio .rest-progress-track { display: none; }
+
+  /* ── 탭: 웨이트 | 유산소 ── */
+  .tab-bar {
+    display: flex; gap: 6px;
+    max-width: 480px; margin: 0 auto;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  }
+  .tab-btn {
+    flex: 1; min-height: 46px;
+    background: var(--surface2); border: 1.5px solid var(--border); border-radius: 8px;
+    color: var(--muted2); font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px; font-weight: 700; letter-spacing: 1px;
+    cursor: pointer; touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: all 0.15s;
+  }
+  .tab-btn[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #000; }
+  .tab-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
   /* ── STOPWATCH HEADER ── */
   .sw-header {
@@ -635,18 +655,105 @@
   .notion-status.saving { color: var(--soso); border-color: var(--soso); }
   .notion-status.success { color: var(--good); border-color: var(--good); }
   .notion-status.error   { color: var(--bad);  border-color: var(--bad); }
+
+  /* ════════ 유산소 탭 ════════ */
+  .cardio-header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    padding: 18px 20px 16px;
+    text-align: center;
+  }
+  .cardio-header-label { font-size: 10px; letter-spacing: 3px; color: var(--muted2); margin-bottom: 6px; font-weight: 500; }
+  .cardio-header-date  { font-size: 22px; font-weight: 900; color: var(--accent); }
+
+  .entry-list { display: flex; flex-direction: column; gap: 12px; }
+  .entry-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    animation: fadeUp 0.25s ease both;
+  }
+  .entry-top { display: flex; align-items: flex-start; gap: 8px; }
+  .type-chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .type-chip {
+    flex: 1 1 auto; min-height: 44px; padding: 0 12px;
+    background: var(--surface2); border: 1.5px solid var(--border); border-radius: 6px;
+    color: var(--muted2); font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px; font-weight: 700; white-space: nowrap;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    transition: all 0.15s;
+  }
+  .type-chip.active { background: var(--accent); border-color: var(--accent); color: #000; }
+  .entry-del-btn {
+    flex: 0 0 44px; height: 44px;
+    background: none; border: 1px solid var(--border); border-radius: 6px;
+    color: var(--muted2); font-size: 15px;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .entry-del-btn:active { border-color: var(--accent2); color: var(--accent2); }
+
+  .perf-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .perf-input {
+    flex: 1; min-width: 0; height: 56px;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text); font-family: 'Noto Sans KR', sans-serif;
+    font-size: 24px; font-weight: 900; text-align: center;
+    padding: 0 8px; outline: none;
+    transition: border-color 0.15s; -moz-appearance: textfield;
+  }
+  .perf-input:focus { border-color: var(--accent); }
+  .perf-input::placeholder { color: var(--muted); font-size: 15px; font-weight: 400; }
+  .perf-input::-webkit-inner-spin-button,
+  .perf-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .perf-unit { min-width: 32px; font-size: 16px; font-weight: 700; color: var(--muted2); }
+  .entry-card .past-record { margin: 12px 0 0; }
+  .past-date { color: var(--muted); font-size: 11px; margin-right: 8px; }
+
+  .popup-retry-btn {
+    flex: 1; padding: 14px;
+    background: var(--surface2); color: var(--text); border: 1.5px solid var(--border);
+    font-family: 'Noto Sans KR', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer; border-radius: 6px;
+  }
+  .popup-memo-plain { font-style: normal; white-space: pre-wrap; }
+
+  /* 안내 메시지 (홈 바 위에 떠요) */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(120px);
+    width: max-content; max-width: calc(100vw - 32px);
+    background: var(--accent); color: #000;
+    font-size: 14px; font-weight: 700; text-align: center;
+    padding: 12px 22px; border-radius: 6px; transition: transform 0.3s ease;
+    z-index: 300; pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
 
-<!-- ── STOPWATCH HEADER ── -->
-<div class="sw-header">
+<!-- ── 탭: 웨이트 | 유산소 (각자 따로 기록하고 따로 저장해요) ── -->
+<div class="tab-bar" role="tablist" aria-label="운동 종류">
+  <button class="tab-btn" role="tab" id="tabWeight" aria-controls="weightPanel" aria-selected="true" onclick="switchTab('weight')">🏋️ 웨이트</button>
+  <button class="tab-btn" role="tab" id="tabCardio" aria-controls="cardioPanel" aria-selected="false" onclick="switchTab('cardio')">🏃 유산소</button>
+</div>
+
+<!-- ── STOPWATCH HEADER (웨이트 탭에만) ── -->
+<div class="sw-header" id="swHeader">
   <div class="sw-label">운동 시간</div>
   <div class="sw-display" id="swDisplay">00:00:00</div>
   <button class="sw-start-btn" id="swStartBtn" onclick="swToggle()">운동 시작</button>
 </div>
 
-<div class="content">
+<!-- ── 유산소 헤더 (유산소 탭에만) ── -->
+<div class="cardio-header" id="cardioHeader" hidden>
+  <div class="cardio-header-label">오늘의 유산소</div>
+  <div class="cardio-header-date" id="cardioDate"></div>
+</div>
+
+<!-- ════════ 웨이트 탭 ════════ -->
+<div class="content" id="weightPanel" role="tabpanel" aria-labelledby="tabWeight">
 
   <!-- 저장 전 기록 불러옴 안내 -->
   <div class="draft-banner" id="draftBanner">
@@ -716,6 +823,22 @@
 
 </div>
 
+<!-- ════════ 유산소 탭 ════════ -->
+<div class="content" id="cardioPanel" role="tabpanel" aria-labelledby="tabCardio" hidden>
+  <div class="section">
+    <div class="section-label">유산소 기록</div>
+    <div class="entry-list" id="cardioEntryList"></div>
+    <button class="add-ex-btn" onclick="cardio.addEntry()">+ 종류 추가</button>
+  </div>
+
+  <div class="section">
+    <div class="section-label">메모</div>
+    <textarea class="memo-input" id="cardioMemo" placeholder="오늘 특이사항, 느낀 점..."></textarea>
+  </div>
+
+  <button class="end-btn" onclick="cardio.showConfirm()">🏁 유산소 끝</button>
+</div>
+
 <!-- ── REST TIMER BAR ── -->
 <div class="rest-timer-bar" id="restTimerBar">
   <div class="rest-bar-left">
@@ -765,6 +888,35 @@
     </div>
   </div>
 </div>
+
+<!-- ── 유산소 종료 확인 ── -->
+<div class="confirm-overlay" id="cardioConfirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-title">유산소를 끝낼까요?</div>
+    <div class="confirm-desc">입력한 유산소 기록이 노션에 저장돼요.<br>웨이트 기록은 그대로 남아 있어요.</div>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="cardio.closeConfirm()">계속하기</button>
+      <button class="confirm-ok" onclick="cardio.confirmEnd()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 유산소 완료 팝업 ── -->
+<div class="popup-overlay" id="cardioPopupOverlay">
+  <div class="popup">
+    <div class="popup-title">유산소 완료 🏁</div>
+    <div class="popup-date" id="cardioPopupDate"></div>
+    <div class="popup-exercises" id="cardioPopupEntries"></div>
+    <div class="popup-memo popup-memo-plain" id="cardioPopupMemo" style="display:none"></div>
+    <div class="notion-status" id="cardioNotionStatus"></div>
+    <div class="popup-btn-row">
+      <button class="popup-retry-btn" id="cardioRetryBtn" style="display:none" onclick="cardio.retrySave()">다시 저장</button>
+      <button class="popup-close-btn" onclick="cardio.closePopup()">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="cardioToast" role="status" aria-live="polite"></div>
 
 <script>
 // ── STATE ──
@@ -1815,7 +1967,34 @@ function resetDraft(btn) {
     return;
   }
   clearDraft();
-  location.reload();
+  btn.classList.remove('armed');
+  btn.textContent = '새로 시작';
+  resetWeightForm();
+}
+
+// 웨이트 화면만 처음 상태로 되돌려요.
+// 페이지를 새로고침하면 유산소 탭에 입력하던 내용까지 지워져서 그 자리에서 비워요.
+function resetWeightForm() {
+  if (swRunning) { clearInterval(swInterval); swRunning = false; }
+  if (restRunning) skipRest();
+  swElapsed = 0;
+  const disp = document.getElementById('swDisplay');
+  disp.textContent = '00:00:00';
+  disp.classList.remove('running');
+  const swBtn = document.getElementById('swStartBtn');
+  swBtn.textContent = '운동 시작';
+  swBtn.classList.remove('running');
+
+  state.routine = null;
+  state.cond = null;
+  document.querySelectorAll('.routine-card').forEach(b => b.classList.remove('active', 'r-push', 'r-leg', 'r-pull'));
+  document.querySelectorAll('.toggle-btn[data-group="cond"]').forEach(b => b.classList.remove('active', 't-good', 't-soso', 't-bad'));
+  document.getElementById('routinePast').classList.remove('visible');
+  document.getElementById('exerciseList').innerHTML = '';
+  document.getElementById('memoInput').value = '';
+  addExercise();
+  updateVolume();
+  window.scrollTo(0, 0);
 }
 
 function restoreDraft() {
@@ -1860,7 +2039,10 @@ function restoreDraft() {
 
 try { restoreDraft(); } catch(e) {}
 
-document.addEventListener('input', () => {
+document.addEventListener('input', e => {
+  // 유산소 탭 입력은 웨이트 임시 저장과 상관없어요.
+  // (막지 않으면 웨이트를 노션에 저장한 뒤 유산소를 입력할 때 이미 저장한 웨이트가 임시 저장으로 되살아나요)
+  if (!e.target.closest('#weightPanel')) return;
   draftEnded = false;
   saveDraft();
 });
@@ -1871,6 +2053,271 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', saveDraft);
 // 아이폰 Safari는 touchstart 리스너가 있어야 버튼을 누를 때 :active(눌린 모양)를 보여줘요
 document.addEventListener('touchstart', () => {}, { passive: true });
+
+// ════════ 탭 전환: 웨이트 | 유산소 ════════
+// 두 탭은 화면만 바꿔 보여주고, 입력하던 내용은 그대로 남아요.
+// 주소 끝에 #cardio를 붙여 두어서 새로고침해도 보던 탭이 열려요.
+let currentTab = 'weight';
+
+function switchTab(name) {
+  const isCardio = name === 'cardio';
+  if (name === currentTab) return;
+  currentTab = name;
+  // 휴식 타이머 바는 웨이트 탭에서만 보여요 (타이머와 알람은 유산소 탭에 있어도 계속 돌아요)
+  document.body.classList.toggle('tab-cardio', isCardio);
+  document.getElementById('weightPanel').hidden = isCardio;
+  document.getElementById('swHeader').hidden = isCardio;
+  document.getElementById('cardioPanel').hidden = !isCardio;
+  document.getElementById('cardioHeader').hidden = !isCardio;
+  document.getElementById('tabWeight').setAttribute('aria-selected', String(!isCardio));
+  document.getElementById('tabCardio').setAttribute('aria-selected', String(isCardio));
+  try { history.replaceState(null, '', isCardio ? '#cardio' : location.pathname + location.search); } catch(e) {}
+  window.scrollTo(0, 0);
+}
+
+// 카드가 나타나는 애니메이션은 처음 한 번만. (지우지 않으면 탭을 바꿀 때마다 다시 재생돼요)
+document.addEventListener('animationend', e => {
+  if (e.animationName === 'fadeUp') e.target.style.animation = 'none';
+});
+
+// ════════ 유산소 ════════
+// 예전 유산소 기록 앱(cardio_tracker.html)을 옮겨 왔어요. 노션 저장 방식은 그대로예요.
+const cardio = (() => {
+  const DATABASE_ID = '36ae9815e3a280ebb089f18dbc971d1e';   // 유산소 기록 노션 데이터베이스
+
+  // 종류와 단위 — 종류를 바꾸고 싶으면 여기만 고치면 돼요 (걷기는 뺐어요. 노션의 지난 걷기 기록은 그대로예요)
+  const TYPES = [
+    { name: '런닝',       unit: 'km', hint: '거리(km)' },
+    { name: '자전거',     unit: 'km', hint: '거리(km)' },
+    { name: '계단오르기', unit: '층', hint: '층수' },
+    { name: '등산',       unit: 'km', hint: '거리(km)' }
+  ];
+
+  const $ = id => document.getElementById(id);
+  let counter = 0;
+
+  function addEntry() {
+    const id = ++counter;
+    const card = document.createElement('div');
+    card.className = 'entry-card';
+    card.dataset.id = id;
+    card.innerHTML = `
+      <div class="entry-top">
+        <div class="type-chips">
+          ${TYPES.map(t =>
+            `<button class="type-chip" type="button" data-type="${t.name}" aria-pressed="false" onclick="cardio.selectType(${id}, '${t.name}')">${t.name}</button>`
+          ).join('')}
+        </div>
+        <button class="entry-del-btn" type="button" onclick="cardio.removeEntry(${id})" aria-label="이 기록 삭제">✕</button>
+      </div>
+      <div class="perf-row">
+        <input class="perf-input" type="number" inputmode="decimal" min="0" step="0.1" placeholder="종류를 먼저 골라 주세요" aria-label="양">
+        <span class="perf-unit">–</span>
+      </div>
+      <div class="past-record" id="cardioPast-${id}">
+        <div class="past-record-label">지난 기록</div>
+        <div id="cardioPastContent-${id}"></div>
+      </div>
+    `;
+    $('cardioEntryList').appendChild(card);
+  }
+
+  const getCard = id => document.querySelector(`.entry-card[data-id="${id}"]`);
+
+  function removeEntry(id) {
+    getCard(id)?.remove();
+    if (!document.querySelector('.entry-card')) addEntry();   // 카드가 항상 하나는 있게
+  }
+
+  function selectType(id, type) {
+    const card = getCard(id);
+    if (!card) return;
+    card.dataset.type = type;
+    card.querySelectorAll('.type-chip').forEach(c => {
+      const on = c.dataset.type === type;
+      c.classList.toggle('active', on);
+      c.setAttribute('aria-pressed', String(on));
+    });
+    const t = TYPES.find(t => t.name === type);
+    card.querySelector('.perf-unit').textContent = t.unit;
+    card.querySelector('.perf-input').placeholder = t.hint;
+    fetchPast(id, type);
+  }
+
+  // ── 지난 기록 ──
+  const pastCache = {};
+
+  async function fetchPast(id, type) {
+    const box = $(`cardioPast-${id}`);
+    const content = $(`cardioPastContent-${id}`);
+    if (!box) return;
+    box.classList.add('visible');
+    content.textContent = '불러오는 중...';
+    try {
+      if (!pastCache[type]) {
+        const res = await fetch(NOTION_CONFIG.workerUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            databaseId: DATABASE_ID,
+            action: 'query',
+            filter: { property: '운동 목록', rich_text: { contains: `${type} — 🏃` } },
+            sorts: [{ property: '날짜', direction: 'descending' }],
+            page_size: 5
+          })
+        });
+        const json = await res.json();
+        if (!json.results) throw new Error(json.message || '불러오기 실패');
+        pastCache[type] = json.results;
+      }
+      if (getCard(id)?.dataset.type !== type) return;   // 그 사이 다른 종류를 골랐으면 무시
+      renderPast(box, content, type, pastCache[type]);
+    } catch (e) {
+      if (getCard(id)?.dataset.type !== type) return;   // 늦게 실패한 예전 요청이 새 종류의 기록을 덮지 않게
+      content.textContent = '불러오기 실패';
+    }
+  }
+
+  function renderPast(box, content, type, pages) {
+    const marker = `${type} — 🏃`;
+    const rows = [];
+    for (const page of pages) {
+      const date = page.properties['날짜']?.date?.start || '';
+      const text = (page.properties['운동 목록']?.rich_text || []).map(t => t.plain_text).join('');
+      const values = text.split('\n').filter(line => line.startsWith(marker)).map(line => line.slice(marker.length));
+      if (values.length) {
+        const row = document.createElement('div');
+        const d = document.createElement('span');
+        d.className = 'past-date';
+        d.textContent = date.slice(5, 10).replace('-', '/');
+        row.append(d, values.join(', '));
+        rows.push(row);
+      }
+      if (rows.length >= 3) break;
+    }
+    if (!rows.length) { box.classList.remove('visible'); return; }
+    content.replaceChildren(...rows);
+  }
+
+  // ── 입력값 모으기 ──
+  function collectEntries() {
+    const entries = [];
+    let incomplete = false;
+    document.querySelectorAll('.entry-card').forEach(card => {
+      const type = card.dataset.type || '';
+      const raw = card.querySelector('.perf-input').value.trim();
+      const value = parseFloat(raw);
+      const hasValue = raw !== '' && !isNaN(value) && value > 0;
+      if (!type && !raw) return;                       // 아무것도 안 넣은 카드는 무시
+      if (!type || !hasValue) { incomplete = true; return; }
+      const unit = TYPES.find(t => t.name === type).unit;
+      entries.push({ type, value: `${value}${unit}` });
+    });
+    return { entries, incomplete };
+  }
+
+  // ── 끝내기 ──
+  function showConfirm() {
+    const { entries, incomplete } = collectEntries();
+    if (incomplete) { showToast('종류와 양을 모두 입력해 주세요'); return; }
+    if (!entries.length) { showToast('기록할 유산소를 입력해 주세요'); return; }
+    $('cardioConfirmOverlay').classList.add('visible');
+  }
+  function closeConfirm() { $('cardioConfirmOverlay').classList.remove('visible'); }
+  function confirmEnd() { closeConfirm(); end(); }
+
+  let lastPayload = null;
+  let lastSaved = false;
+
+  function end() {
+    const { entries } = collectEntries();
+    const memo = $('cardioMemo').value.trim();
+    const kst = kstInfo();   // 저장하는 순간의 한국 날짜
+
+    $('cardioPopupDate').textContent = kst.title;
+    $('cardioPopupEntries').replaceChildren(...entries.map(e => {
+      const item = document.createElement('div');
+      item.className = 'popup-ex-item';
+      const name = document.createElement('span');
+      name.className = 'popup-ex-name';
+      name.textContent = e.type;
+      const val = document.createElement('span');
+      val.className = 'popup-ex-vol';
+      val.textContent = e.value;
+      item.append(name, val);
+      return item;
+    }));
+    const memoEl = $('cardioPopupMemo');
+    memoEl.textContent = memo;
+    memoEl.style.display = memo ? 'block' : 'none';
+    $('cardioPopupOverlay').classList.add('visible');
+
+    lastSaved = false;
+    lastPayload = {
+      title: kst.title,
+      date:  kst.date,
+      lines: entries.map(e => `${e.type} — 🏃${e.value}`),   // 노션 '운동 목록'에 한 줄씩 붙어요
+      memo
+    };
+    save(lastPayload);
+  }
+
+  async function save(data) {
+    const statusEl = $('cardioNotionStatus');
+    const retryBtn = $('cardioRetryBtn');
+    statusEl.className = 'notion-status saving';
+    statusEl.textContent = '⏳ 노션에 저장 중...';
+    retryBtn.style.display = 'none';
+    try {
+      const res = await fetch(NOTION_CONFIG.workerUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ databaseId: DATABASE_ID, action: 'save_cardio', data })
+      });
+      const json = await res.json();
+      if (!json.id) throw new Error(json.message || '저장 실패');
+      lastSaved = true;
+      Object.keys(pastCache).forEach(k => delete pastCache[k]);   // 새 기록이 지난 기록에 나오게
+      statusEl.className = 'notion-status success';
+      statusEl.textContent = '✅ 노션에 저장됐어요!';
+    } catch (e) {
+      statusEl.className = 'notion-status error';
+      statusEl.textContent = `❌ 저장 실패: ${e.message}`;
+      retryBtn.style.display = 'block';
+    }
+  }
+
+  function retrySave() { if (lastPayload) save(lastPayload); }
+
+  function closePopup() {
+    $('cardioPopupOverlay').classList.remove('visible');
+    if (lastSaved) reset();   // 저장이 끝났으면 화면을 비워서 두 번 저장되지 않게
+  }
+
+  function reset() {
+    $('cardioEntryList').innerHTML = '';
+    $('cardioMemo').value = '';
+    addEntry();
+    lastSaved = false;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('cardioToast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  $('cardioDate').textContent = kstInfo().title;
+  addEntry();
+
+  return { addEntry, removeEntry, selectType, showConfirm, closeConfirm, confirmEnd, retrySave, closePopup };
+})();
+
+if (location.hash === '#cardio') switchTab('cardio');
+window.addEventListener('hashchange', () => switchTab(location.hash === '#cardio' ? 'cardio' : 'weight'));
 </script>
 </body>
 </html>
